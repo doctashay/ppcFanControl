@@ -84,12 +84,21 @@ int main(int argc, char **argv)
             goto done;
         }
 
-        control_id = pfc_lookup_control_id(argv[argi + 1]);
+        if (!pfc_copy_controls(&controls, &control_count, error_buffer, sizeof(error_buffer))) {
+            fprintf(stderr, "%s\n", error_buffer);
+            goto done;
+        }
+
+        control_id = pfc_resolve_control_id(argv[argi + 1], controls, control_count);
         requested = (int) strtol(argv[argi + 2], &endptr, 10);
         if (control_id < 0 || argv[argi + 2][0] == '\0' || (endptr && *endptr != '\0')) {
             fprintf(stderr, "invalid control selector or rpm\n");
             goto done;
         }
+
+        pfc_free_controls(controls);
+        controls = NULL;
+        control_count = 0;
 
         if (!pfc_set_control_target(control_id, requested, allow_pump, &result, error_buffer, sizeof(error_buffer))) {
             fprintf(stderr, "%s\n", error_buffer);
