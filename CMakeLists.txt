@@ -13,6 +13,11 @@ target_link_libraries(ppcFanControl
   ppcFanControlCore
 )
 
+add_executable(ppcFanControlProbe ppcFanControlProbe.c)
+target_link_libraries(ppcFanControlProbe
+  ppcFanControlCore
+)
+
 add_executable(ppcFanControlGUI MACOSX_BUNDLE ppcFanControl.m)
 set_target_properties(ppcFanControlGUI PROPERTIES
   MACOSX_BUNDLE_BUNDLE_NAME "ppcFanControl"
@@ -24,4 +29,13 @@ set_target_properties(ppcFanControlGUI PROPERTIES
 target_link_libraries(ppcFanControlGUI
   ppcFanControlCore
   "-framework Cocoa"
+)
+
+add_custom_command(TARGET ppcFanControlGUI POST_BUILD
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    $<TARGET_FILE:ppcFanControl>
+    $<TARGET_BUNDLE_CONTENT_DIR:ppcFanControlGUI>/MacOS/ppcFanControl
+  COMMAND ${CMAKE_COMMAND} -E copy_if_different
+    $<TARGET_FILE:ppcFanControlProbe>
+    $<TARGET_BUNDLE_CONTENT_DIR:ppcFanControlGUI>/MacOS/ppcFanControlProbe
 )
